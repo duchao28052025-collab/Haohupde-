@@ -1,0 +1,72 @@
+--// Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+--// GUI setup
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "IChangIntro"
+screenGui.Parent = playerGui
+
+--// Container for intro
+local container = Instance.new("Frame")
+container.Size = UDim2.new(1,0,1,0)
+container.BackgroundTransparency = 1
+container.Parent = screenGui
+
+--// Function to create a line (dấu gạch)
+local function createLine(position, size)
+    local line = Instance.new("Frame")
+    line.Size = size
+    line.Position = position
+    line.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    line.AnchorPoint = Vector2.new(0.5,0.5)
+    line.BackgroundTransparency = 1
+    line.Parent = container
+    return line
+end
+
+--// Create three lines for "I chang"
+local lines = {}
+lines[1] = createLine(UDim2.new(0.4,0,0.5,0), UDim2.new(0,10,0,100))
+lines[2] = createLine(UDim2.new(0.5,0,0.5,0), UDim2.new(0,10,0,100))
+lines[3] = createLine(UDim2.new(0.6,0,0.5,0), UDim2.new(0,10,0,100))
+
+--// Tween lines to appear
+for i, line in pairs(lines) do
+    TweenService:Create(line, TweenInfo.new(1 + i*0.3, Enum.EasingStyle.Quad), {BackgroundTransparency = 0}):Play()
+end
+
+--// Create robot/person parts
+local parts = {}
+local positions = {
+    UDim2.new(0.45,0,0.3,0),
+    UDim2.new(0.55,0,0.3,0),
+    UDim2.new(0.5,0,0.4,0),
+    UDim2.new(0.48,0,0.5,0),
+    UDim2.new(0.52,0,0.5,0)
+}
+
+for i, pos in pairs(positions) do
+    local part = Instance.new("Frame")
+    part.Size = UDim2.new(0,20,0,20)
+    part.Position = UDim2.new(0.5,0,0.5,0) -- start center
+    part.AnchorPoint = Vector2.new(0.5,0.5)
+    part.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    part.BackgroundTransparency = 1
+    part.Parent = container
+    parts[i] = part
+    
+    -- Tween to target position
+    TweenService:Create(part, TweenInfo.new(1.5 + i*0.2, Enum.EasingStyle.Quad), {Position = pos, BackgroundTransparency = 0}):Play()
+end
+
+--// Optional: Fade out after 3 seconds
+delay(3, function()
+    for _, obj in pairs(container:GetChildren()) do
+        TweenService:Create(obj, TweenInfo.new(1, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
+    end
+end)
